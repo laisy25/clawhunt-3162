@@ -1,7 +1,7 @@
 {
   "description": "会员空间小程序端（最小示例工程，仅用于验证 CI）",
   "projectname": "member-space-miniprogram",
-  "appid": "wx0000000000000000",
+  "appid": "wx1234567890abcdef",
   "compileType": "miniprogram",
   "libVersion": "3.6.6",
   "miniprogramRoot": "./",
