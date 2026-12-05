@@ -1,0 +1,25 @@
+web | Test（Vitest） | Test Files  1 passed (1)
+web | Test（Vitest） | Tests  5 passed (5)
+web | Build（Vite） | ✓ built in 13.80s
+web | 主包体积门禁（BUNDLE_MAX_KB） | ##[group]Run pnpm bundle:check
+web | 主包体积门禁（BUNDLE_MAX_KB） | pnpm bundle:check
+web | 主包体积门禁（BUNDLE_MAX_KB） | shell: /usr/bin/bash -e {0}
+web | 主包体积门禁（BUNDLE_MAX_KB） | env:
+web | 主包体积门禁（BUNDLE_MAX_KB） | BUNDLE_MAX_KB: 800
+web | 主包体积门禁（BUNDLE_MAX_KB） | PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin
+web | 主包体积门禁（BUNDLE_MAX_KB） | ##[endgroup]
+web | 主包体积门禁（BUNDLE_MAX_KB） | 
+web | 主包体积门禁（BUNDLE_MAX_KB） | > member-space-workbench@0.1.0 bundle:check /home/runner/work/clawhunt-3162/clawhunt-3162/web
+web | 主包体积门禁（BUNDLE_MAX_KB） | > node scripts/check-bundle-size.mjs dist
+web | 主包体积门禁（BUNDLE_MAX_KB） | 
+web | 主包体积门禁（BUNDLE_MAX_KB） | 主包（index.html 首屏引用）体积明细：
+web | 主包体积门禁（BUNDLE_MAX_KB） | assets/index-DBq-YyyN.js                        223.8 KB
+web | 主包体积门禁（BUNDLE_MAX_KB） | assets/index-BKfrWsXU.css                        72.2 KB
+web | 主包体积门禁（BUNDLE_MAX_KB） | 首屏合计                                          296.0 KB / 阈值 800 KB
+web | 主包体积门禁（BUNDLE_MAX_KB） | 
+web | 主包体积门禁（BUNDLE_MAX_KB） | 全部产物体积（降序，前 10）：
+web | 主包体积门禁（BUNDLE_MAX_KB） | assets/index-DBq-YyyN.js                        223.8 KB
+web | 主包体积门禁（BUNDLE_MAX_KB） | assets/index-BKfrWsXU.css                        72.2 KB
+web | 主包体积门禁（BUNDLE_MAX_KB） | index.html                                        0.4 KB
+web | 主包体积门禁（BUNDLE_MAX_KB） | 
+web | 主包体积门禁（BUNDLE_MAX_KB） | 主包体积 296.0 KB 未超过阈值 800 KB

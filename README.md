@@ -124,6 +124,7 @@ gh workflow run frontend-ci.yml --ref demo/appid-real
 | 注入类型错误（验收 2） | [run 47528911235](https://github.com/laisy25/clawhunt-3162/actions/runs/47528911235) | failure | web 停在 `Typecheck（tsc --noEmit）`：`src/bad-type.ts(2,14): error TS2322` |
 | 主包超阈值（验收 3） | [run 47528950688](https://github.com/laisy25/clawhunt-3162/actions/runs/47528950688) | failure | web 停在 `主包体积门禁（BUNDLE_MAX_KB）`：`实际体积：296.0 KB（阈值 100 KB，超出 196.0 KB）` |
 | 非占位 appid（验收 4） | [run 47528940236](https://github.com/laisy25/clawhunt-3162/actions/runs/47528940236) | failure | miniprogram 停在 `appid 占位校验`：`检测到非占位 appid：wx1234567890abcdef` |
+| 只改 web/ 的 PR（路径过滤负向验证） | [run 47530698359](https://github.com/laisy25/clawhunt-3162/actions/runs/47530698359) | success | web 跑满全绿；miniprogram 的 pnpm/setup-node/typecheck/lint/appid 步骤全部 skipped，作业仍 success |
 
 配套截图在 `evidence/screenshots/`（8 张：每次运行的总览页 + 失败/成功作业的步骤页），逐次运行的日志摘录在 `evidence/ci-runs.json` 与 `evidence/logs/`。
 
@@ -136,6 +137,8 @@ gh workflow run frontend-ci.yml --ref demo/appid-real
 ![主包超阈值时门禁失败并打印实际体积](evidence/screenshots/06-bundle-oversize-web-job.png)
 
 ![非占位 appid 时 miniprogram 停在 appid 校验](evidence/screenshots/08-appid-non-placeholder-miniprogram-job.png)
+
+![只改 web/ 的 PR：miniprogram 作业步骤全部 skipped，作业仍成功](evidence/screenshots/09-web-only-path-filter-miniprogram-job.png)
 
 > 透明记录：PR 第一次运行 [47528485903](https://github.com/laisy25/clawhunt-3162/actions/runs/47528485903) 是失败的。原因是路径过滤步骤继承了作业的 `working-directory: web`，`git diff -- web` 被解析成 `web/web`，两个作业都被判成「无变更」；而 setup-node 在安装步骤被跳过后仍尝试保存缓存，又把作业判成失败。修法见提交 `4734f7e`：过滤步骤显式 `working-directory: .`，并把 pnpm / setup-node 也一起纳入 `if` 门控。此后 PR 运行 47528678425 两个作业全绿。
 
