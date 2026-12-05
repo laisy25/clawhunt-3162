@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-05T14:18:56.735871+00:00",
+  "generated_at": "2026-12-05T14:31:29.114966+00:00",
   "repo": "laisy25/clawhunt-3162",
   "screenshots": [
     "evidence/screenshots/01-pr-success-run.png",
@@ -9,7 +9,9 @@
     "evidence/screenshots/05-bundle-oversize-run.png",
     "evidence/screenshots/06-bundle-oversize-web-job.png",
     "evidence/screenshots/07-appid-non-placeholder-run.png",
-    "evidence/screenshots/08-appid-non-placeholder-miniprogram-job.png"
+    "evidence/screenshots/08-appid-non-placeholder-miniprogram-job.png",
+    "evidence/screenshots/09-web-only-path-filter-miniprogram-job.png",
+    "evidence/screenshots/10-web-only-path-filter-web-job.png"
   ],
   "runs": [
     {
@@ -620,6 +622,166 @@
         "miniprogram | appid 占位校验 | ##[error]Process completed with exit code 1."
       ],
       "log_file": "evidence/logs/appid-non-placeholder.log"
+    },
+    {
+      "key": "web-only-path-filter",
+      "run_id": 47530698359,
+      "url": "https://github.com/laisy25/clawhunt-3162/actions/runs/47530698359",
+      "event": "pull_request",
+      "head_branch": "demo/web-only",
+      "title": "demo: web-only change (per-job path filter check)",
+      "created_at": "2026-12-05T14:28:14Z",
+      "conclusion": "success",
+      "jobs": {
+        "web": {
+          "conclusion": "success",
+          "url": "https://github.com/laisy25/clawhunt-3162/actions/runs/47530698359/job/145707002915",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "检出代码",
+              "conclusion": "success"
+            },
+            {
+              "name": "路径过滤（web/**）",
+              "conclusion": "success"
+            },
+            {
+              "name": "安装 pnpm",
+              "conclusion": "success"
+            },
+            {
+              "name": "安装 Node 20（按 lockfile 缓存）",
+              "conclusion": "success"
+            },
+            {
+              "name": "安装依赖（lockfile 冻结）",
+              "conclusion": "success"
+            },
+            {
+              "name": "Lint（ESLint）",
+              "conclusion": "success"
+            },
+            {
+              "name": "Typecheck（tsc --noEmit）",
+              "conclusion": "success"
+            },
+            {
+              "name": "Test（Vitest）",
+              "conclusion": "success"
+            },
+            {
+              "name": "Build（Vite）",
+              "conclusion": "success"
+            },
+            {
+              "name": "主包体积门禁（BUNDLE_MAX_KB）",
+              "conclusion": "success"
+            },
+            {
+              "name": "保留 dist 产物 7 天",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post 安装 Node 20（按 lockfile 缓存）",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post 安装 pnpm",
+              "conclusion": "success"
+            },
+            {
+              "name": "Post 检出代码",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        "miniprogram": {
+          "conclusion": "success",
+          "url": "https://github.com/laisy25/clawhunt-3162/actions/runs/47530698359/job/145707003055",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "检出代码",
+              "conclusion": "success"
+            },
+            {
+              "name": "路径过滤（miniprogram/**）",
+              "conclusion": "success"
+            },
+            {
+              "name": "安装 pnpm",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "安装 Node 20（按 lockfile 缓存）",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "安装依赖（lockfile 冻结）",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Typecheck（tsc --noEmit）",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Lint（ESLint）",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "appid 占位校验",
+              "conclusion": "skipped"
+            },
+            {
+              "name": "Post 检出代码",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      },
+      "failed_step": "",
+      "log_excerpt": [
+        "web | Test（Vitest） | Test Files  1 passed (1)",
+        "web | Test（Vitest） | Tests  5 passed (5)",
+        "web | Build（Vite） | ✓ built in 13.80s",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | ##[group]Run pnpm bundle:check",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | pnpm bundle:check",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | shell: /usr/bin/bash -e {0}",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | env:",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | BUNDLE_MAX_KB: 800",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | PNPM_HOME: /home/runner/setup-pnpm/node_modules/.bin",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | ##[endgroup]",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | ",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | > member-space-workbench@0.1.0 bundle:check /home/runner/work/clawhunt-3162/clawhunt-3162/web",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | > node scripts/check-bundle-size.mjs dist",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | ",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | 主包（index.html 首屏引用）体积明细：",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | assets/index-DBq-YyyN.js                        223.8 KB",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | assets/index-BKfrWsXU.css                        72.2 KB",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | 首屏合计                                          296.0 KB / 阈值 800 KB",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | ",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | 全部产物体积（降序，前 10）：",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | assets/index-DBq-YyyN.js                        223.8 KB",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | assets/index-BKfrWsXU.css                        72.2 KB",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | index.html                                        0.4 KB",
+        "web | 主包体积门禁（BUNDLE_MAX_KB） | "
+      ],
+      "log_file": "evidence/logs/web-only-path-filter.log"
     }
   ]
 }

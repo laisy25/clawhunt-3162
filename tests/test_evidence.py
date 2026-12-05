@@ -17,9 +17,15 @@ def runs(evidence):
     return {run['key']: run for run in evidence['runs']}
 
 
-def test_evidence_lists_four_runs(evidence):
+def test_evidence_lists_all_runs(evidence):
     keys = {run['key'] for run in evidence['runs']}
-    assert keys == {'pr-success', 'type-error', 'bundle-oversize', 'appid-non-placeholder'}
+    assert keys == {
+        'pr-success',
+        'type-error',
+        'bundle-oversize',
+        'appid-non-placeholder',
+        'web-only-path-filter',
+    }
     assert evidence['repo'].count('/') == 1
 
 
@@ -53,6 +59,23 @@ def test_non_placeholder_appid_run_fails(runs):
     assert run['jobs']['miniprogram']['conclusion'] == 'failure'
     assert 'appid 占位校验' in run['failed_step']
     assert any('非占位' in line for line in run['log_excerpt'])
+
+
+def test_web_only_pull_request_skips_miniprogram_steps(runs):
+    """只改 web/ 的 PR：web 作业跑满，miniprogram 作业的步骤应被路径过滤跳过且作业仍成功。"""
+    run = runs['web-only-path-filter']
+    assert run['event'] == 'pull_request'
+    assert run['conclusion'] == 'success'
+    assert run['jobs']['web']['conclusion'] == 'success'
+    assert run['jobs']['miniprogram']['conclusion'] == 'success'
+
+    web_steps = {step['name']: step['conclusion'] for step in run['jobs']['web']['steps']}
+    mp_steps = {step['name']: step['conclusion'] for step in run['jobs']['miniprogram']['steps']}
+    assert web_steps['Lint（ESLint）'] == 'success'
+    assert web_steps['主包体积门禁（BUNDLE_MAX_KB）'] == 'success'
+    assert mp_steps['Typecheck（tsc --noEmit）'] == 'skipped'
+    assert mp_steps['Lint（ESLint）'] == 'skipped'
+    assert mp_steps['appid 占位校验'] == 'skipped'
 
 
 def test_screenshots_are_present(evidence):

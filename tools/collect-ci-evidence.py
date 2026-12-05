@@ -23,7 +23,7 @@ LOGS = EVIDENCE / 'logs'
 SHOTS = EVIDENCE / 'screenshots'
 
 FIELDS = 'databaseId,conclusion,event,headBranch,url,displayTitle,createdAt,jobs'
-KEYS = ('pr-success', 'type-error', 'bundle-oversize', 'appid-non-placeholder')
+KEYS = ('pr-success', 'type-error', 'bundle-oversize', 'appid-non-placeholder', 'web-only-path-filter')
 
 # 成功运行时只保留关键步骤的输出，避免把整份安装日志塞进仓库
 KEEP = (
