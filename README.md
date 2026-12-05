@@ -34,6 +34,15 @@ tools/collect-ci-evidence.py        # 用 gh CLI 采集运行结论与关键日�
 - 路径过滤按作业生效：每个作业先跑「路径过滤」步骤，用 `git diff` 判断本作业目录是否有变更，后续步骤用 `if: steps.filter.outputs.changed == 'true'` 门控。没有相关变更时作业绿、步骤跳过，不会因为无关改动误报失败。
 - 日志里不打印环境变量：不调用 `printenv`、`env`、`set -x`，不 `cat .env`，也不把 `secrets` 回显到日志；门禁脚本只打印体积数字与 appid 是否占位。
 
+### 锁定版本
+
+| action | 固定 SHA | 版本 |
+|---|---|---|
+| `actions/checkout` | `11d5960a326750d5838078e36cf38b85af677262` | v4.2.2 |
+| `pnpm/action-setup` | `b906affcce14559ad1aafd4ab0e942779e9f58b1` | v4.1.0 |
+| `actions/setup-node` | `49933ea5288caeca8642d1e84afbd3f7d6820020` | v4.1.0 |
+| `actions/upload-artifact` | `ea165f8d65b6e75b540449e92b4886f43607fa02` | v4.6.2 |
+
 ## 本地复跑
 
 ```bash
@@ -59,6 +68,8 @@ python -m pytest
 ```
 
 说明：CI 里的 Vitest 步骤写成 `pnpm run test --run`。`pnpm test --run` 会被 pnpm 自己当成 `--run` 选项而直接报 `ERROR Unknown option: 'run'`（pnpm 9/10 均如此，本仓库实测），`pnpm run test --run` 才是把 `--run` 透传给 vitest 的等价写法。
+
+脚本与命令的对应关系：`pnpm typecheck` = `tsc --noEmit`，`pnpm lint` = `eslint .`，`pnpm build` = `vite build`，`pnpm test --run` = `vitest --run`，`pnpm bundle:check` = `node scripts/check-bundle-size.mjs dist`，`pnpm check:appid` = `node scripts/check-appid.mjs`。
 
 ## 调整主包体积阈值
 
@@ -115,6 +126,16 @@ gh workflow run frontend-ci.yml --ref demo/appid-real
 | 非占位 appid（验收 4） | [run 47528940236](https://github.com/laisy25/clawhunt-3162/actions/runs/47528940236) | failure | miniprogram 停在 `appid 占位校验`：`检测到非占位 appid：wx1234567890abcdef` |
 
 配套截图在 `evidence/screenshots/`（8 张：每次运行的总览页 + 失败/成功作业的步骤页），逐次运行的日志摘录在 `evidence/ci-runs.json` 与 `evidence/logs/`。
+
+![PR 运行两个作业全绿](evidence/screenshots/01-pr-success-run.png)
+
+![web 作业步骤：Lint / Typecheck / Test / Build / 体积门禁全绿](evidence/screenshots/02-pr-success-web-job.png)
+
+![类型错误时停在 Typecheck，报 TS2322](evidence/screenshots/04-type-error-web-job.png)
+
+![主包超阈值时门禁失败并打印实际体积](evidence/screenshots/06-bundle-oversize-web-job.png)
+
+![非占位 appid 时 miniprogram 停在 appid 校验](evidence/screenshots/08-appid-non-placeholder-miniprogram-job.png)
 
 > 透明记录：PR 第一次运行 [47528485903](https://github.com/laisy25/clawhunt-3162/actions/runs/47528485903) 是失败的。原因是路径过滤步骤继承了作业的 `working-directory: web`，`git diff -- web` 被解析成 `web/web`，两个作业都被判成「无变更」；而 setup-node 在安装步骤被跳过后仍尝试保存缓存，又把作业判成失败。修法见提交 `4734f7e`：过滤步骤显式 `working-directory: .`，并把 pnpm / setup-node 也一起纳入 `if` 门控。此后 PR 运行 47528678425 两个作业全绿。
 
