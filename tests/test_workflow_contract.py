@@ -54,13 +54,23 @@ def test_web_job_is_scoped_to_web_directory_and_path_filter(workflow):
     job = _job(workflow, 'web')
     assert job['defaults']['run']['working-directory'] == 'web'
     filter_step = step_named(job, '路径过滤（web/**）')
+    # 过滤步骤必须在仓库根目录跑，否则 `git diff -- web` 会变成 web/web
+    assert filter_step['working-directory'] == '.'
     assert '-- web ' in filter_step['run']
+    # 过滤步骤要排在第一个 run 步骤，后续所有 run 步骤按过滤结果门控
+    assert run_steps(job)[0] is filter_step
     for step in run_steps(job):
         if '路径过滤' in str(step.get('name', '')):
             assert 'id' in step and step['id'] == 'filter'
             continue
         assert step.get('if') == "steps.filter.outputs.changed == 'true'", (
             f"步骤 {step.get('name')!r} 没有按 web/** 变更结果门控"
+        )
+    # 未变更时 pnpm/setup-node 也不执行，避免 setup-node 保存缓存时因目录缺失把作业判失败
+    for uses_name in ('pnpm/action-setup@', 'actions/setup-node@'):
+        candidates = [s for s in steps_of(job) if uses_name in str(s.get('uses', ''))]
+        assert candidates and all(
+            s.get('if') == "steps.filter.outputs.changed == 'true'" for s in candidates
         )
 
 
