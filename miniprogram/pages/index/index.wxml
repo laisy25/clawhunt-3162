@@ -1,0 +1,20 @@
+<view class="page">
+  <view class="page__title">会员空间 · 会员列表</view>
+
+  <input
+    class="page__search"
+    placeholder="搜索企业名或空间编号"
+    bindinput="onKeyword"
+  />
+
+  <block wx:for="{{visible}}" wx:key="id">
+    <view class="page__card">
+      <view class="page__name">{{item.name}}</view>
+      <view class="page__meta">{{item.tier}} · {{item.seat}} · {{item.renewal}}</view>
+    </view>
+  </block>
+
+  <view class="page__empty" wx:if="{{visible.length === 0}}">没有匹配的会员企业</view>
+
+  <t-button theme="primary" size="small" bind:tap="onRefresh">刷新</t-button>
+</view>

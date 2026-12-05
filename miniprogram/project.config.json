@@ -1,0 +1,15 @@
+{
+  "description": "会员空间小程序端（最小示例工程，仅用于验证 CI）",
+  "projectname": "member-space-miniprogram",
+  "appid": "wx0000000000000000",
+  "compileType": "miniprogram",
+  "libVersion": "3.6.6",
+  "miniprogramRoot": "./",
+  "setting": {
+    "es6": true,
+    "enhance": true,
+    "minified": true,
+    "urlCheck": false
+  },
+  "condition": {}
+}

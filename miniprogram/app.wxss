@@ -1,0 +1,4 @@
+/* app.wxss：全局基础样式，组件样式由 TDesign 小程序组件提供 */
+page {
+  box-sizing: border-box;
+}

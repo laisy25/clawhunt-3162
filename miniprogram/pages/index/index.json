@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "会员空间",
+  "usingComponents": {
+    "t-button": "tdesign-miniprogram/button/button"
+  }
+}
