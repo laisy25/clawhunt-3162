@@ -1,0 +1,3 @@
+web | 主包体积门禁（BUNDLE_MAX_KB） | 实际体积：296.0 KB（阈值 100 KB，超出 196.0 KB）
+web | 主包体积门禁（BUNDLE_MAX_KB） | ELIFECYCLE  Command failed with exit code 1.
+web | 主包体积门禁（BUNDLE_MAX_KB） | ##[error]Process completed with exit code 1.

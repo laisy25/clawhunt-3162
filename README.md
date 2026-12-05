@@ -103,11 +103,22 @@ git commit -am "demo: real appid in repo" && git push -u origin demo/appid-real
 gh workflow run frontend-ci.yml --ref demo/appid-real
 ```
 
-## 证据
+## 真实运行证据
 
-- `evidence/ci-runs.json`：四次真实运行的 run id、URL、结论、失败步骤与关键日志行（`tools/collect-ci-evidence.py` 生成）。
-- `evidence/screenshots/*.png`：对应运行的页面截图。
-- `evidence/tests.txt`：`python -m pytest` 末行与本地复跑输出。
+仓库：https://github.com/laisy25/clawhunt-3162（公开）· PR：https://github.com/laisy25/clawhunt-3162/pull/1（已合并）
+
+| 场景 | 运行 | 结论 | 关键步骤 |
+|---|---|---|---|
+| PR 上两个作业均通过（验收 1） | [run 47528678425](https://github.com/laisy25/clawhunt-3162/actions/runs/47528678425) | success | web 38s 全绿；miniprogram 15s 全绿 |
+| 注入类型错误（验收 2） | [run 47528911235](https://github.com/laisy25/clawhunt-3162/actions/runs/47528911235) | failure | web 停在 `Typecheck（tsc --noEmit）`：`src/bad-type.ts(2,14): error TS2322` |
+| 主包超阈值（验收 3） | [run 47528950688](https://github.com/laisy25/clawhunt-3162/actions/runs/47528950688) | failure | web 停在 `主包体积门禁（BUNDLE_MAX_KB）`：`实际体积：296.0 KB（阈值 100 KB，超出 196.0 KB）` |
+| 非占位 appid（验收 4） | [run 47528940236](https://github.com/laisy25/clawhunt-3162/actions/runs/47528940236) | failure | miniprogram 停在 `appid 占位校验`：`检测到非占位 appid：wx1234567890abcdef` |
+
+配套截图在 `evidence/screenshots/`（8 张：每次运行的总览页 + 失败/成功作业的步骤页），逐次运行的日志摘录在 `evidence/ci-runs.json` 与 `evidence/logs/`。
+
+> 透明记录：PR 第一次运行 [47528485903](https://github.com/laisy25/clawhunt-3162/actions/runs/47528485903) 是失败的。原因是路径过滤步骤继承了作业的 `working-directory: web`，`git diff -- web` 被解析成 `web/web`，两个作业都被判成「无变更」；而 setup-node 在安装步骤被跳过后仍尝试保存缓存，又把作业判成失败。修法见提交 `4734f7e`：过滤步骤显式 `working-directory: .`，并把 pnpm / setup-node 也一起纳入 `if` 门控。此后 PR 运行 47528678425 两个作业全绿。
+
+本地证据：`evidence/tests.txt`（8 条真实命令 + `python -m pytest` 末行 `36 passed`）。
 
 ## 升级固定 SHA
 

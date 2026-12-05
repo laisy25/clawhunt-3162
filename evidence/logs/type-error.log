@@ -1,0 +1,3 @@
+web | Typecheck（tsc --noEmit） | ##[error]src/bad-type.ts(2,14): error TS2322: Type 'string' is not assignable to type 'number'.
+web | Typecheck（tsc --noEmit） | ELIFECYCLE  Command failed with exit code 2.
+web | Typecheck（tsc --noEmit） | ##[error]Process completed with exit code 2.

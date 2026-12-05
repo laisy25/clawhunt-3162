@@ -1,0 +1,3 @@
+miniprogram | appid 占位校验 | ##[error]检测到非占位 appid：wx1234567890abcdef
+miniprogram | appid 占位校验 | ELIFECYCLE  Command failed with exit code 1.
+miniprogram | appid 占位校验 | ##[error]Process completed with exit code 1.

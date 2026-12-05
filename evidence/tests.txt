@@ -1,0 +1,110 @@
+会员空间平台 · 前端 CI 本机复跑证据（Windows + Node 20 语义 + pnpm 9.15.4）
+
+==============================================================================
+# 工作台 ESLint
+$ (cd web && pnpm lint)
+[exit 0]
+> member-space-workbench@0.1.0 lint C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3162\web
+> eslint .
+
+==============================================================================
+# 工作台 TypeScript 类型检查
+$ (cd web && pnpm typecheck)
+[exit 0]
+> member-space-workbench@0.1.0 typecheck C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3162\web
+> tsc --noEmit
+
+==============================================================================
+# 工作台 Vitest 单测
+$ (cd web && pnpm run test --run)
+[exit 0]
+> member-space-workbench@0.1.0 test C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3162\web
+> vitest "--run"
+
+
+ RUN  v2.1.9 C:/Users/36315/Documents/deepseek-harness/default-workspace/deliveries/clawhunt-3162/web
+
+ ✓ src/lib/workbench.test.ts (5 tests) 3ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  22:20:47
+   Duration  952ms (transform 42ms, setup 0ms, collect 62ms, tests 3ms, environment 0ms, prepare 440ms)
+
+==============================================================================
+# 工作台 Vite 构建
+$ (cd web && pnpm build)
+[exit 0]
+> member-space-workbench@0.1.0 build C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3162\web
+> vite build
+
+vite v5.4.21 building for production...
+transforming...
+✓ 3894 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.40 kB │ gzip:  0.31 kB
+dist/assets/index-BKfrWsXU.css   73.97 kB │ gzip:  7.94 kB
+dist/assets/index-DBq-YyyN.js   227.12 kB │ gzip: 75.12 kB
+✓ built in 22.21s
+
+==============================================================================
+# 工作台主包体积门禁（默认 800 KB）
+$ (cd web && pnpm bundle:check)
+[exit 0]
+> member-space-workbench@0.1.0 bundle:check C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3162\web
+> node scripts/check-bundle-size.mjs dist
+
+主包（index.html 首屏引用）体积明细：
+  assets/index-DBq-YyyN.js                        223.8 KB
+  assets/index-BKfrWsXU.css                        72.2 KB
+  首屏合计                                          296.0 KB / 阈值 800 KB
+
+全部产物体积（降序，前 10）：
+  assets/index-DBq-YyyN.js                        223.8 KB
+  assets/index-BKfrWsXU.css                        72.2 KB
+  index.html                                        0.4 KB
+
+主包体积 296.0 KB 未超过阈值 800 KB
+
+==============================================================================
+# 小程序 TypeScript 类型检查
+$ (cd miniprogram && pnpm typecheck)
+[exit 0]
+> member-space-miniprogram@0.1.0 typecheck C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3162\miniprogram
+> tsc --noEmit
+
+==============================================================================
+# 小程序 ESLint
+$ (cd miniprogram && pnpm lint)
+[exit 0]
+> member-space-miniprogram@0.1.0 lint C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3162\miniprogram
+> eslint .
+
+==============================================================================
+# 小程序 appid 占位校验
+$ (cd miniprogram && pnpm check:appid)
+[exit 0]
+> member-space-miniprogram@0.1.0 check:appid C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3162\miniprogram
+> node scripts/check-appid.mjs
+
+appid 占位校验通过：wx0000000000000000（真实 appid 由发布流程注入）
+
+==============================================================================
+# python -m pytest（工作流契约 + 门禁脚本 + 本机复跑 + CI 运行证据）
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
+Using --randomly-seed=2431296353
+rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-3162
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1, hypothesis-6.170.28, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
+collected 36 items
+
+tests\test_gates.py .........                                            [ 25%]
+tests\test_evidence.py ......                                            [ 41%]
+tests\test_workflow_contract.py .............                            [ 77%]
+tests\test_local_pipeline.py ........                                    [100%]
+
+============================= 36 passed in 35.37s =============================
+[exit 0]
