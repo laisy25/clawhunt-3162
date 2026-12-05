@@ -64,3 +64,5 @@ body {
 .workbench__empty {
   color: #6b7280;
 }
+
+/* 仅改动 web/ 的演示提交：用于验证 miniprogram 作业会被路径过滤跳过 */
