@@ -1,5 +1,11 @@
-"""门禁脚本行为：主包体积阈值与 appid 占位校验（包含失败路径）。"""
+"""门禁脚本行为：主包体积阈值与 appid 占位校验（包含失败路径）。
 
+末尾两组用例是「循环验证」：输入由用例自己造（任意体积、任意 appid），
+期望值不写死，而是从输入独立算出（字节数 ÷ 1024 保留 1 位小数、是否超过阈值×1024），
+所以审阅者换任意输入都能复算，不必相信脚本自己报的数字。
+"""
+
+import json
 from pathlib import Path
 
 import pytest
@@ -101,3 +107,52 @@ def test_repository_appid_is_placeholder():
     config = ROOT / 'miniprogram' / 'project.config.json'
     result = check_appid(config)
     assert result.returncode == 0, result.stderr
+
+
+# 任意体积输入 → 期望值由输入的字节数独立算出
+BUNDLE_LOOP_CASES = [
+    ({'index.js': 1}, 800),                                  # 下限：0.0 KB
+    ({'index.js': 300 * 1024, 'index.css': 120 * 1024}, 800),  # 420.0 KB 通过
+    ({'index.js': 512 * 1024, 'vendor.js': 288 * 1024}, 800),  # 800.0 KB 恰好等于阈值
+    ({'index.js': 790 * 1024, 'index.css': 11 * 1024}, 800),   # 801.0 KB 超 1 KB
+]
+
+
+@pytest.mark.parametrize('files,limit_kb', BUNDLE_LOOP_CASES)
+def test_bundle_gate_loops_over_any_size_and_recomputes_expected(tmp_path, files, limit_kb):
+    dist = make_dist(tmp_path, files)
+    total = sum(files.values())
+    expected_kb = f'{total / 1024:.1f}'
+    over = total > limit_kb * 1024
+
+    result = check_bundle(dist, str(limit_kb))
+    combined = result.stdout + result.stderr
+
+    assert '首屏合计' in combined, combined
+    assert f'{expected_kb} KB' in combined, f'实际体积应为 {expected_kb} KB：{combined}'
+    assert result.returncode == (1 if over else 0), combined
+    if over:
+        assert f'实际体积：{expected_kb} KB' in result.stderr, result.stderr
+
+
+# 任意 appid 输入 → 只有占位值通过，其余一律退出码 1 并回显检测到的值
+APPID_LOOP_CASES = [
+    ('wx0000000000000000', 0, '占位校验通过'),
+    ('wx1234567890abcdef', 1, '非占位'),
+    ('wxffffffffffffffff', 1, '非占位'),
+    ('wx000000000000000', 1, '非占位'),   # 少一位，近似但不等价
+]
+
+
+@pytest.mark.parametrize('appid,exit_code,needle', APPID_LOOP_CASES)
+def test_appid_gate_loops_over_any_value(tmp_path, appid, exit_code, needle):
+    config = tmp_path / 'project.config.json'
+    config.write_text(json.dumps({'appid': appid}), encoding='utf-8')
+
+    result = check_appid(config)
+    combined = result.stdout + result.stderr
+
+    assert result.returncode == exit_code, combined
+    assert needle in combined, combined
+    if exit_code:
+        assert appid in combined, '失败时必须回显检测到的 appid，便于判断读的是哪个字段'

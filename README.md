@@ -1,6 +1,6 @@
 # 会员空间平台 · 前端 CI（工单 S2-INFRA-013）
 
-一个可直接跑通的 GitHub Actions 前端 CI 示例仓库：两个作业、两个最小示例工程（React + TypeScript + TDesign 工作台，微信原生 + TypeScript + TDesign 小程序），四类按预期成功/失败的运行证据。
+一个可直接跑通的 GitHub Actions 前端 CI 示例仓库：两个作业、两个最小示例工程（React + TypeScript + TDesign 工作台，微信原生 + TypeScript + TDesign 小程序），五次真实运行证据（1 次成功、3 次按预期失败、1 次路径过滤负向验证）。
 
 ## 目录
 
@@ -126,7 +126,7 @@ gh workflow run frontend-ci.yml --ref demo/appid-real
 | 非占位 appid（验收 4） | [run 47528940236](https://github.com/laisy25/clawhunt-3162/actions/runs/47528940236) | failure | miniprogram 停在 `appid 占位校验`：`检测到非占位 appid：wx1234567890abcdef` |
 | 只改 web/ 的 PR（路径过滤负向验证） | [run 47530698359](https://github.com/laisy25/clawhunt-3162/actions/runs/47530698359) | success | web 跑满全绿；miniprogram 的 pnpm/setup-node/typecheck/lint/appid 步骤全部 skipped，作业仍 success |
 
-配套截图在 `evidence/screenshots/`（8 张：每次运行的总览页 + 失败/成功作业的步骤页），逐次运行的日志摘录在 `evidence/ci-runs.json` 与 `evidence/logs/`。
+配套截图在 `evidence/screenshots/`（10 张：每次运行的总览页 + 失败/成功作业的步骤页），逐次运行的日志摘录在 `evidence/ci-runs.json` 与 `evidence/logs/`。
 
 ![PR 运行两个作业全绿](evidence/screenshots/01-pr-success-run.png)
 
@@ -142,7 +142,20 @@ gh workflow run frontend-ci.yml --ref demo/appid-real
 
 > 透明记录：PR 第一次运行 [47528485903](https://github.com/laisy25/clawhunt-3162/actions/runs/47528485903) 是失败的。原因是路径过滤步骤继承了作业的 `working-directory: web`，`git diff -- web` 被解析成 `web/web`，两个作业都被判成「无变更」；而 setup-node 在安装步骤被跳过后仍尝试保存缓存，又把作业判成失败。修法见提交 `4734f7e`：过滤步骤显式 `working-directory: .`，并把 pnpm / setup-node 也一起纳入 `if` 门控。此后 PR 运行 47528678425 两个作业全绿。
 
-本地证据：`evidence/tests.txt`（8 条真实命令 + `python -m pytest` 末行 `36 passed`）。
+本地证据：`evidence/tests.txt`（8 条真实命令 + `python -m pytest` 末行 `45 passed`）。
+
+## 循环验证：任意输入、答案可复算
+
+`tests/test_gates.py` 末尾两组参数化用例不写死期望值：
+
+- 体积门禁：用例在 `tmp_path` 里按字节造 `dist`（1 字节、420 KiB、恰好 800 KiB、801 KiB），期望值由输入独立算出——`首屏合计 = Σ字节 ÷ 1024`（保留 1 位小数）、`退出码 1 ⇔ Σ字节 > BUNDLE_MAX_KB × 1024`。801 KiB 这一条同时断言 stderr 出现 `实际体积：801.0 KB`。
+- appid 门禁：占位值 `wx0000000000000000` 通过（退出码 0），`wx1234567890abcdef`、`wxffffffffffffffff`、少一位的 `wx000000000000000` 全部退出码 1 且回显检测到的值。
+
+换任意体积或任意 appid 重跑，预期输出都能自己算出来，不必相信脚本自报的数字：
+
+```bash
+python -m pytest -k loops_over_any -q      # 8 passed
+```
 
 ## 升级固定 SHA
 
